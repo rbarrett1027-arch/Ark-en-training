@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ark Encounter Emporium — Cashier Training Simulator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ark-brown: #4a3010;
+    --ark-gold: #d4a84b;
+    --ark-gold-light: #faeeda;
+    --ark-brown-dark: #3a2408;
+
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f4f1;
+    --bg-tertiary: #eeede9;
+    --bg-success: #eaf3de;
+    --bg-warning: #faeeda;
+    --bg-danger: #fcebeb;
+    --bg-info: #e6f1fb;
+
+    --text-primary: #1a1917;
+    --text-secondary: #5f5e5a;
+    --text-success: #27500a;
+    --text-warning: #633806;
+    --text-danger: #791f1f;
+    --text-info: #0c447c;
+
+    --border: rgba(26,25,23,0.15);
+    --border-med: rgba(26,25,23,0.3);
+    --border-success: rgba(39,80,10,0.3);
+    --border-warning: rgba(99,56,6,0.3);
+    --border-danger: rgba(121,31,31,0.3);
+    --border-info: rgba(12,68,124,0.3);
+
+    --radius-md: 8px;
+    --radius-lg: 12px;
+
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --mono: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1c1b18;
+      --bg-secondary: #252420;
+      --bg-tertiary: #2d2c28;
+      --bg-success: #173404;
+      --bg-warning: #412402;
+      --bg-danger: #501313;
+      --bg-info: #042c53;
+
+      --text-primary: #f0ede6;
+      --text-secondary: #b4b2a9;
+      --text-success: #c0dd97;
+      --text-warning: #fac775;
+      --text-danger: #f7c1c1;
+      --text-info: #b5d4f4;
+
+      --border: rgba(240,237,230,0.12);
+      --border-med: rgba(240,237,230,0.25);
+      --border-success: rgba(192,221,151,0.25);
+      --border-warning: rgba(250,199,117,0.25);
+      --border-danger: rgba(247,193,193,0.25);
+      --border-info: rgba(181,212,244,0.25);
+
+      --ark-gold-light: #412402;
+    }
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 1rem;
+  }
+
+  .app { max-width: 960px; margin: 0 auto; }
+
+  /* ── inputs & buttons ── */
+  input, select, textarea {
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border-med);
+    border-radius: var(--radius-md);
+    padding: 0 10px;
+    height: 36px;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus { border-color: var(--ark-gold); box-shadow: 0 0 0 2px rgba(212,168,75,0.2); }
+  input[type="number"] { -moz-appearance: textfield; }
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--font); font-size: 13px;
+    border: 0.5px solid var(--border-med);
+    background: var(--bg-primary); color: var(--text-primary);
+    border-radius: var(--radius-md);
+    padding: 0 12px; height: 36px; cursor: pointer; white-space: nowrap;
+    transition: background 0.15s, transform 0.1s;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--bg-secondary); }
+  .btn:active { transform: scale(0.98); }
+  .btn-ark { background: var(--ark-brown); color: var(--ark-gold-light); border-color: var(--ark-brown); }
+  .btn-ark:hover { background: var(--ark-brown-dark); }
+  .btn-warn { background: var(--bg-warning); color: var(--text-warning); border-color: var(--border-warning); }
+  .btn-danger { background: var(--bg-danger); color: var(--text-danger); border-color: var(--border-danger); }
+  .btn-success { background: var(--bg-success); color: var(--text-success); border-color: var(--border-success); }
+  .btn:disabled { background: var(--bg-secondary); color: var(--text-secondary); cursor: not-allowed; border-color: var(--border); }
+
+  /* ── layout ── */
+  .topbar {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--bg-secondary);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 10px 14px; margin-bottom: 12px;
+  }
+  .store-mark {
+    width: 40px; height: 40px; border-radius: var(--radius-md);
+    background: var(--ark-brown);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ark-gold); font-size: 16px; font-weight: 600; flex-shrink: 0;
+  }
+  .store-name { font-size: 15px; font-weight: 500; }
+  .store-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+  .train-badge {
+    margin-left: auto; font-size: 11px; font-weight: 500;
+    padding: 3px 10px; border-radius: var(--radius-md);
+    background: var(--bg-warning); color: var(--text-warning);
+    border: 0.5px solid var(--border-warning);
+  }
+
+  .narrator {
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-primary);
+    margin-bottom: 12px; overflow: hidden;
+  }
+  .narrator-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; background: var(--ark-brown); cursor: pointer;
+  }
+  .narrator-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--ark-gold); display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: var(--ark-brown); flex-shrink: 0;
+  }
+  .narrator-title { font-size: 13px; font-weight: 500; color: var(--ark-gold-light); }
+  .narrator-toggle { margin-left: auto; font-size: 11px; color: var(--ark-gold); }
+  .narrator-body { padding: 12px 14px; }
+  .narrator-msg {
+    font-size: 13px; line-height: 1.65; color: var(--text-primary);
+    padding: 10px 12px;
+    background: var(--bg-secondary);
+    border-left: 3px solid var(--ark-gold);
+    margin-bottom: 8px;
+  }
+  .narrator-msg strong { font-weight: 600; }
+  .step-track { display: flex; gap: 4px; flex-wrap: wrap; }
+  .step-dot {
+    height: 4px; border-radius: 2px; flex: 1; min-width: 18px;
+    background: var(--bg-secondary); border: 0.5px solid var(--border);
+    transition: background 0.3s;
+  }
+  .step-dot.done { background: var(--ark-brown); }
+  .step-dot.active { background: var(--ark-gold); }
+
+  .main-layout { display: grid; grid-template-columns: 1fr 300px; gap: 12px; }
+  @media (max-width: 680px) { .main-layout { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .panel-hd {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px;
+    background: var(--bg-secondary);
+    border-bottom: 0.5px solid var(--border);
+    font-size: 11px; font-weight: 500; color: var(--text-secondary);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .plu-indicator {
+    margin-left: auto; font-size: 10px; font-weight: 500;
+    padding: 2px 7px; border-radius: var(--radius-md);
+    background: var(--bg-info); color: var(--text-info);
+    display: none;
+  }
+
+  .scan-body { padding: 12px; }
+  .input-row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .input-row input { font-family: var(--mono); letter-spacing: 0.04em; font-size: 14px; }
+
+  .sample-codes { font-size: 11px; color: var(--text-secondary); margin-bottom: 10px; line-height: 1.7; }
+  .sample-codes strong { color: var(--text-primary); }
+
+  .scan-display {
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 10px 12px; margin-bottom: 10px;
+    min-height: 64px; display: flex; align-items: center; gap: 10px;
+    transition: all 0.25s;
+  }
+  .scan-display.ok { border-color: var(--border-success); background: var(--bg-success); }
+  .scan-display.fail { border-color: var(--border-danger); background: var(--bg-danger); }
+  .sd-name { font-size: 14px; font-weight: 500; }
+  .sd-price { font-size: 18px; font-weight: 500; }
+  .sd-meta { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+  .sd-idle { font-size: 12px; color: var(--text-secondary); }
+
+  .noscan-box {
+    display: none;
+    border: 0.5px solid var(--border-danger);
+    background: var(--bg-danger);
+    border-radius: var(--radius-md);
+    padding: 12px; margin-bottom: 10px;
+  }
+  .noscan-box.show { display: block; }
+  .noscan-title { font-size: 12px; font-weight: 500; color: var(--text-danger); margin-bottom: 8px; }
+
+  .protocol { display: flex; flex-direction: column; gap: 5px; }
+  .pstep {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 8px 10px;
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer; transition: all 0.18s; font-size: 12px;
+  }
+  .pstep:hover { background: var(--bg-secondary); }
+  .pstep.active-step { border-color: var(--ark-gold); background: var(--ark-gold-light); }
+  .pstep.done-step { border-color: var(--border-success); background: var(--bg-success); }
+  .pnum {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--bg-secondary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 500; flex-shrink: 0; color: var(--text-secondary);
+  }
+  .pstep.active-step .pnum { background: var(--ark-gold); color: var(--ark-brown); }
+  .pstep.done-step .pnum { background: #1a5f3c; color: white; }
+  .plabel { font-weight: 500; color: var(--text-primary); }
+  .pdesc { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+
+  .sub-panel {
+    display: none; margin-top: 8px;
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+  }
+  .sub-panel.warn-border { border-color: var(--border-warning); }
+  .sub-panel.show { display: block; }
+
+  .plu-title { font-size: 12px; font-weight: 500; margin-bottom: 8px; }
+  .plu-search { display: flex; gap: 6px; margin-bottom: 8px; }
+  .plu-results { display: flex; flex-direction: column; gap: 4px; max-height: 190px; overflow-y: auto; }
+  .plu-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 9px;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    cursor: pointer; font-size: 12px;
+    border: 0.5px solid var(--border);
+    transition: background 0.15s;
+  }
+  .plu-item:hover { background: var(--ark-gold-light); border-color: var(--ark-gold); }
+  .plu-code { font-family: var(--mono); font-size: 10px; color: var(--text-secondary); }
+  .plu-name { flex: 1; }
+  .plu-price { font-weight: 500; }
+  .plu-dept {
+    font-size: 10px; color: var(--text-secondary);
+    padding: 1px 5px; border-radius: 4px; background: var(--bg-primary);
+  }
+
+  .mgr-script {
+    font-size: 12px; line-height: 1.6; color: var(--text-secondary);
+    border-left: 3px solid var(--ark-gold);
+    padding: 8px 10px; background: var(--bg-secondary);
+    margin-bottom: 10px;
+  }
+  .form-r { display: flex; gap: 6px; margin-bottom: 6px; }
+  .fg { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .fg label { font-size: 10px; color: var(--text-secondary); }
+  .manual-price-display { font-size: 20px; font-weight: 500; color: var(--ark-brown); padding: 6px 0 8px; }
+
+  .receipt-body { padding: 12px; }
+  .r-empty { text-align: center; padding: 20px 10px; font-size: 12px; color: var(--text-secondary); }
+  .r-item {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 0; border-bottom: 0.5px solid var(--border);
+    font-size: 12px;
+    animation: slip 0.2s ease;
+  }
+  @keyframes slip { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+  .ri-name { flex: 1; color: var(--text-primary); line-height: 1.35; }
+  .ri-note { font-size: 10px; color: var(--text-secondary); display: block; margin-top: 1px; }
+  .ri-badge {
+    font-size: 9px; padding: 1px 5px; border-radius: 3px;
+    background: var(--bg-warning); color: var(--text-warning);
+  }
+  .ri-price { font-weight: 500; white-space: nowrap; }
+  .ri-del { cursor: pointer; font-size: 12px; color: var(--text-secondary); padding: 0 3px; }
+  .ri-del:hover { color: var(--text-danger); }
+  .totals { margin-top: 8px; padding-top: 8px; border-top: 0.5px solid var(--border); }
+  .trow { display: flex; justify-content: space-between; font-size: 12px; padding: 2px 0; color: var(--text-secondary); }
+  .trow.grand { font-size: 15px; font-weight: 500; color: var(--text-primary); padding-top: 6px; margin-top: 4px; border-top: 0.5px solid var(--border); }
+  .checkout-btn {
+    width: 100%; margin-top: 10px; height: 38px;
+    background: var(--ark-brown); color: var(--ark-gold-light); border: none;
+    border-radius: var(--radius-md); font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: background 0.15s; font-family: var(--font);
+  }
+  .checkout-btn:hover { background: var(--ark-brown-dark); }
+  .checkout-btn:disabled { background: var(--bg-secondary); color: var(--text-secondary); cursor: not-allowed; }
+
+  .scenario-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .scenario-bar label { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+
+  .action-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+  .modal-bg {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    align-items: center; justify-content: center;
+    z-index: 200; padding: 1rem;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-card {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem; max-width: 360px; width: 100%;
+    text-align: center;
+    animation: popIn 0.2s ease;
+  }
+  @keyframes popIn { from { transform:scale(0.95); opacity:0; } to { transform:scale(1); opacity:1; } }
+  .modal-icon { font-size: 2rem; margin-bottom: 8px; color: #1a5f3c; }
+  .modal-title { font-size: 16px; font-weight: 500; margin-bottom: 6px; }
+  .modal-body { font-size: 12px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 14px; }
+
+  footer {
+    text-align: center; margin-top: 2rem; padding-bottom: 1rem;
+    font-size: 11px; color: var(--text-secondary);
+  }
+</style>
+</head>
+<body>
+
+<div class="app" role="main">
+  <h1 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Ark Encounter Emporium — Cashier Training Simulator</h1>
+
+  <!-- Header -->
+  <div class="topbar">
+    <div class="store-mark">AE</div>
+    <div>
+      <div class="store-name">Ark Encounter — Emporium Register</div>
+      <div class="store-sub">Cashier training simulation</div>
+    </div>
+    <div class="train-badge">TRAINER MODE</div>
+  </div>
+
+  <!-- Narrator -->
+  <div class="narrator" id="narratorBox">
+    <div class="narrator-head" onclick="toggleNarrator()">
+      <div class="narrator-avatar">T</div>
+      <div class="narrator-title">Training guide &mdash; <span id="narPhase">Getting started</span></div>
+      <div class="narrator-toggle" id="narToggle">hide</div>
+    </div>
+    <div class="narrator-body" id="narBody">
+      <div class="narrator-msg" id="narMsg">
+        Welcome to the Ark Encounter Emporium cashier trainer! Your job is to practice what to do when an item won&rsquo;t scan. Start by scanning a product using a barcode from the list below, then try barcode <strong>99999</strong> to trigger the no-scan scenario and walk through the full protocol.
+      </div>
+      <div class="step-track" id="stepTrack"></div>
+    </div>
+  </div>
+
+  <!-- Scenario picker -->
+  <div class="scenario-bar">
+    <label>Practice scenario:</label>
+    <select id="scenSel" onchange="loadScenario()">
+      <option value="">— Choose a training scenario —</option>
+      <option value="noscan">Item barcode won&apos;t scan</option>
+      <option value="nobarcode">No barcode on item at all</option>
+      <option value="pricedisp">Customer disputes the price</option>
+      <option value="multiscan">Mixed transaction — one item fails</option>
+    </select>
+  </div>
+
+  <!-- Main layout -->
+  <div class="main-layout">
+
+    <!-- Left: Scanner + Protocol -->
+    <div>
+      <div class="panel">
+        <div class="panel-hd">
+          Scanner
+          <div class="plu-indicator" id="pluIndicator">PLU lookup active</div>
+        </div>
+        <div class="scan-body">
+          <div class="input-row">
+            <input type="text" id="codeInput" placeholder="Type barcode or item # ..." maxlength="20"
+              onkeydown="if(event.key==='Enter') doScan()" />
+            <button class="btn btn-ark" onclick="doScan()">Scan</button>
+            <button class="btn" onclick="fakeNoScan()">Simulate no scan</button>
+          </div>
+
+          <div class="sample-codes">
+            Sample barcodes: <strong>20001</strong> Noah&rsquo;s Ark book &nbsp;|&nbsp;
+            <strong>20002</strong> Dinosaur plush &nbsp;|&nbsp;
+            <strong>20003</strong> Ark keychain &nbsp;|&nbsp;
+            <strong>20004</strong> Creation mug &nbsp;|&nbsp;
+            <strong>20005</strong> Kids T-shirt
+          </div>
+
+          <div class="scan-display" id="scanDisplay">
+            <div class="sd-idle">Awaiting scan&hellip;</div>
+          </div>
+
+          <!-- No-scan protocol -->
+          <div class="noscan-box" id="noscanBox">
+            <div class="noscan-title">Item did not scan &mdash; follow the protocol:</div>
+            <div class="protocol">
+              <div class="pstep" id="ps1" onclick="doProtocol(1)">
+                <div class="pnum">1</div>
+                <div>
+                  <div class="plabel">Retry the scan (up to 3 attempts)</div>
+                  <div class="pdesc">Reposition item; try different angle or speed</div>
+                </div>
+              </div>
+              <div class="pstep" id="ps2" onclick="doProtocol(2)">
+                <div class="pnum">2</div>
+                <div>
+                  <div class="plabel">Enter barcode number manually</div>
+                  <div class="pdesc">Type the code printed under the barcode into the keypad</div>
+                </div>
+              </div>
+              <div class="pstep" id="ps3" onclick="doProtocol(3)">
+                <div class="pnum">3</div>
+                <div>
+                  <div class="plabel">Price check &mdash; search PLU lookup</div>
+                  <div class="pdesc">Search the store item list by name or department</div>
+                </div>
+              </div>
+              <div class="pstep" id="ps4" onclick="doProtocol(4)">
+                <div class="pnum">4</div>
+                <div>
+                  <div class="plabel">Manual price entry with supervisor</div>
+                  <div class="pdesc">Only if PLU lookup fails &mdash; requires initials</div>
+                </div>
+              </div>
+              <div class="pstep" id="ps5" onclick="doProtocol(5)">
+                <div class="pnum">5</div>
+                <div>
+                  <div class="plabel">Call manager for price dispute</div>
+                  <div class="pdesc">Never argue with a guest over price</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PLU Panel -->
+            <div class="sub-panel" id="pluPanel">
+              <div class="plu-title">Price check &mdash; PLU item lookup</div>
+              <div class="plu-search">
+                <input type="text" id="pluSearch" placeholder="Search by name or department..." oninput="filterPLU()" />
+                <button class="btn" onclick="clearPLU()">Clear</button>
+              </div>
+              <div class="plu-results" id="pluResults"></div>
+            </div>
+
+            <!-- Manual entry panel -->
+            <div class="sub-panel warn-border" id="manualPanel">
+              <div style="font-size:11px;font-weight:500;color:var(--text-warning);margin-bottom:8px;">Manual entry &mdash; supervisor approval required</div>
+              <div class="form-r">
+                <div class="fg">
+                  <label>Item description</label>
+                  <input type="text" id="manDesc" placeholder="e.g. Ark keychain, small" />
+                </div>
+              </div>
+              <div class="form-r">
+                <div class="fg">
+                  <label>Price ($)</label>
+                  <input type="number" id="manPrice" min="0.01" step="0.01" placeholder="0.00" oninput="updateManPrice()" />
+                </div>
+                <div class="fg">
+                  <label>Supervisor initials</label>
+                  <input type="text" id="manInit" maxlength="4" placeholder="e.g. RB" />
+                </div>
+              </div>
+              <div class="manual-price-display" id="manPriceDisplay">$&mdash;</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-warn" onclick="addManual()">Add to transaction</button>
+                <button class="btn" onclick="document.getElementById('manualPanel').classList.remove('show')">Cancel</button>
+              </div>
+            </div>
+
+            <!-- Manager panel -->
+            <div class="sub-panel" id="mgrPanel">
+              <div style="font-size:12px;font-weight:500;margin-bottom:6px;">Manager called to register</div>
+              <div class="mgr-script">
+                Say to the guest: <em>&ldquo;I want to make sure we get this right for you &mdash; let me get my manager over right away.&rdquo;</em><br><br>
+                Stay calm. Do not quote a price you are unsure of. Do not argue.
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-success" onclick="mgrResolve('ok')">Manager approved &mdash; continue</button>
+                <button class="btn btn-danger" onclick="mgrResolve('void')">Void transaction</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button class="btn" onclick="newTransaction()">Clear / new transaction</button>
+            <button class="btn btn-danger" id="voidBtn" style="display:none;" onclick="voidTxn()">Void transaction</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Receipt -->
+    <div>
+      <div class="panel">
+        <div class="panel-hd">Transaction</div>
+        <div class="receipt-body">
+          <div id="rItems"><div class="r-empty">No items yet</div></div>
+          <div class="totals" id="totals" style="display:none;">
+            <div class="trow"><span>Subtotal</span><span id="tSub">$0.00</span></div>
+            <div class="trow"><span>Tax (7%)</span><span id="tTax">$0.00</span></div>
+            <div class="trow grand"><span>Total</span><span id="tTotal">$0.00</span></div>
+          </div>
+          <button class="checkout-btn" id="checkoutBtn" disabled onclick="doCheckout()">Checkout</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-layout -->
+
+  <footer>Ark Encounter Emporium &mdash; Cashier Training Simulator &mdash; For classroom use only</footer>
+</div>
+
+<!-- Checkout modal -->
+<div class="modal-bg" id="checkoutModal">
+  <div class="modal-card">
+    <div class="modal-icon">&#10003;</div>
+    <div class="modal-title">Transaction complete!</div>
+    <div class="modal-body" id="checkoutBody"></div>
+    <button class="btn btn-ark" onclick="closeCheckout()">Start new transaction</button>
+  </div>
+</div>
+
+<script>
+const ITEMS = {
+  '20001': { name: "Noah's Ark — Story & Science (book)", price: 14.99, dept: 'Books' },
+  '20002': { name: 'Brachiosaurus plush, large',           price: 24.99, dept: 'Toys' },
+  '20003': { name: 'Ark Encounter keychain',               price: 6.99,  dept: 'Souvenirs' },
+  '20004': { name: 'Creation mug, 14oz',                   price: 12.99, dept: 'Housewares' },
+  '20005': { name: 'Kids T-shirt — "Fearfully Made"',      price: 18.99, dept: 'Apparel' },
+  '20006': { name: 'Ark replica ornament',                 price: 9.99,  dept: 'Souvenirs' },
+  '20007': { name: 'Genesis journal, hardcover',           price: 11.99, dept: 'Books' },
+  '20008': { name: 'Dinosaur puzzle, 500pc',               price: 16.99, dept: 'Toys' },
+  '20009': { name: 'Water bottle — Ark logo',              price: 21.99, dept: 'Housewares' },
+  '20010': { name: 'Magnetic bookmark set',                price: 7.99,  dept: 'Stationery' },
+};
+
+const PLU_ITEMS = [
+  ...Object.entries(ITEMS).map(([code, v]) => ({ code, ...v })),
+  { code: 'PLU-A01', name: 'Postcard 4-pack',          price: 3.99,  dept: 'Stationery' },
+  { code: 'PLU-A02', name: 'Adult T-shirt — Ark',      price: 22.99, dept: 'Apparel' },
+  { code: 'PLU-A03', name: 'Refrigerator magnet',      price: 4.99,  dept: 'Souvenirs' },
+  { code: 'PLU-A04', name: 'Kids coloring book',       price: 5.99,  dept: 'Books' },
+  { code: 'PLU-A05', name: 'Stuffed dove plush',       price: 14.99, dept: 'Toys' },
+  { code: 'PLU-A06', name: 'Scripture bookmark set',   price: 4.49,  dept: 'Stationery' },
+  { code: 'PLU-A07', name: 'Wooden cross ornament',    price: 8.99,  dept: 'Souvenirs' },
+];
+
+const NARRATION = [
+  { phase: 'Getting started',    msg: 'Welcome to the Ark Encounter Emporium cashier trainer! Scan any item using the sample barcodes listed below the input. Then try barcode <strong>99999</strong> (or the &ldquo;Simulate no scan&rdquo; button) to trigger the training scenario.' },
+  { phase: 'Item scanned',       msg: 'Great &mdash; item added to the transaction. Keep scanning to build up the cart, or trigger a no-scan event to practice the protocol.' },
+  { phase: 'No scan detected',   msg: 'The item did not scan. Work through the protocol steps in order. For this training, <strong>step 3 (PLU price check) is the key skill</strong> &mdash; click it to open the item lookup and find the product by name or department.' },
+  { phase: 'PLU lookup open',    msg: 'Search for the item by name or department. When you find a match, click it to add it to the transaction at the verified shelf price. This is the correct procedure for most no-scan situations.' },
+  { phase: 'Item resolved',      msg: 'Well done! The item was added using the price check lookup. Continue with the transaction or practice another scenario from the dropdown.' },
+  { phase: 'Manual entry',       msg: 'Manual entry is a <strong>last resort</strong> &mdash; always try PLU lookup first. Make sure you have supervisor initials before proceeding. These entries should be flagged for inventory.' },
+  { phase: 'Manager called',     msg: 'Good instinct to escalate. Use the scripted phrase shown. Stay calm and professional with the guest at all times. Never guess a price.' },
+  { phase: 'Transaction complete', msg: 'Transaction finished. Notice any manual entries were flagged for inventory. Well done &mdash; ready for the next guest!' },
+];
+
+let cart = [], doneSteps = new Set(), narOpen = true, currentNar = 0;
+
+function setNarration(idx) {
+  currentNar = Math.min(idx, NARRATION.length - 1);
+  const n = NARRATION[currentNar];
+  document.getElementById('narPhase').textContent = n.phase;
+  document.getElementById('narMsg').innerHTML = n.msg;
+  renderStepTrack();
+}
+
+function renderStepTrack() {
+  document.getElementById('stepTrack').innerHTML = NARRATION.map((_, i) =>
+    `<div class="step-dot ${i < currentNar ? 'done' : i === currentNar ? 'active' : ''}"></div>`
+  ).join('');
+}
+
+function toggleNarrator() {
+  narOpen = !narOpen;
+  document.getElementById('narBody').style.display = narOpen ? 'block' : 'none';
+  document.getElementById('narToggle').textContent = narOpen ? 'hide' : 'show';
+}
+
+function doScan() {
+  const code = document.getElementById('codeInput').value.trim();
+  if (!code) return;
+  resetNoScan();
+  if (code === '99999' || !ITEMS[code]) {
+    showFail(code);
+  } else {
+    const item = ITEMS[code];
+    showOk(item.name, item.price, item.dept, code);
+    addToCart({ name: item.name, price: item.price, type: 'normal', id: Date.now() });
+    setNarration(1);
+  }
+  document.getElementById('codeInput').value = '';
+}
+
+function fakeNoScan() {
+  document.getElementById('codeInput').value = '99999';
+  doScan();
+}
+
+function showOk(name, price, dept, code) {
+  const d = document.getElementById('scanDisplay');
+  d.className = 'scan-display ok';
+  d.innerHTML = `<div style="font-size:18px;color:var(--text-success);">&#10003;</div><div><div class="sd-name">${name}</div><div class="sd-price">$${price.toFixed(2)}</div><div class="sd-meta">${dept} &nbsp;|&nbsp; ${code}</div></div>`;
+}
+
+function showFail(code) {
+  const d = document.getElementById('scanDisplay');
+  d.className = 'scan-display fail';
+  d.innerHTML = `<div style="font-size:18px;color:var(--text-danger);">&#10005;</div><div><div class="sd-name" style="color:var(--text-danger);">Barcode not recognized</div><div class="sd-meta">Code: ${code || '&mdash;'}</div></div>`;
+  document.getElementById('noscanBox').classList.add('show');
+  document.getElementById('voidBtn').style.display = 'inline-flex';
+  setNarration(2);
+}
+
+function resetNoScan() {
+  document.getElementById('noscanBox').classList.remove('show');
+  ['pluPanel','manualPanel','mgrPanel'].forEach(id => document.getElementById(id).classList.remove('show'));
+  document.getElementById('pluIndicator').style.display = 'none';
+  doneSteps.clear();
+  document.querySelectorAll('.pstep').forEach(e => e.classList.remove('active-step','done-step'));
+}
+
+function doProtocol(n) {
+  document.querySelectorAll('.pstep').forEach(e => e.classList.remove('active-step'));
+  document.getElementById('ps' + n).classList.add('active-step');
+  doneSteps.add(n);
+  ['pluPanel','manualPanel','mgrPanel'].forEach(id => document.getElementById(id).classList.remove('show'));
+  document.getElementById('pluIndicator').style.display = 'none';
+
+  if (n === 3) {
+    document.getElementById('pluPanel').classList.add('show');
+    document.getElementById('pluIndicator').style.display = 'inline-block';
+    renderPLU('');
+    setNarration(3);
+  } else if (n === 4) {
+    document.getElementById('manualPanel').classList.add('show');
+    setNarration(5);
+  } else if (n === 5) {
+    document.getElementById('mgrPanel').classList.add('show');
+    setNarration(6);
+  }
+}
+
+function filterPLU() {
+  renderPLU(document.getElementById('pluSearch').value.trim().toLowerCase());
+}
+
+function clearPLU() {
+  document.getElementById('pluSearch').value = '';
+  renderPLU('');
+}
+
+function renderPLU(q) {
+  const filtered = q
+    ? PLU_ITEMS.filter(i => i.name.toLowerCase().includes(q) || i.dept.toLowerCase().includes(q))
+    : PLU_ITEMS;
+  const el = document.getElementById('pluResults');
+  if (!filtered.length) {
+    el.innerHTML = '<div style="font-size:12px;color:var(--text-secondary);padding:8px;">No matches found.</div>';
+    return;
+  }
+  el.innerHTML = filtered.map(i =>
+    `<div class="plu-item" onclick="addPLU('${i.code}','${i.name.replace(/'/g,"\\'")}',${i.price},'${i.dept}')">
+      <span class="plu-code">${i.code}</span>
+      <span class="plu-name">${i.name}</span>
+      <span class="plu-dept">${i.dept}</span>
+      <span class="plu-price">$${i.price.toFixed(2)}</span>
+    </div>`
+  ).join('');
+}
+
+function addPLU(code, name, price, dept) {
+  addToCart({ name, price, type: 'plu', note: `Price check — PLU ${code}`, id: Date.now() });
+  document.getElementById('ps3').classList.remove('active-step');
+  document.getElementById('ps3').classList.add('done-step');
+  document.getElementById('pluPanel').classList.remove('show');
+  document.getElementById('pluIndicator').style.display = 'none';
+  document.getElementById('noscanBox').classList.remove('show');
+  showOk(name, price, dept, code);
+  setNarration(4);
+}
+
+function updateManPrice() {
+  const v = parseFloat(document.getElementById('manPrice').value);
+  document.getElementById('manPriceDisplay').textContent = isNaN(v) ? '$\u2014' : `$${v.toFixed(2)}`;
+}
+
+function addManual() {
+  const desc = document.getElementById('manDesc').value.trim();
+  const price = parseFloat(document.getElementById('manPrice').value);
+  const init = document.getElementById('manInit').value.trim();
+  if (!desc) { alert('Please enter an item description.'); return; }
+  if (isNaN(price) || price <= 0) { alert('Please enter a valid price.'); return; }
+  if (!init) { alert('Please enter supervisor initials.'); return; }
+  addToCart({ name: desc, price, type: 'manual', note: `Manual entry — approved by ${init}`, id: Date.now() });
+  document.getElementById('ps4').classList.remove('active-step');
+  document.getElementById('ps4').classList.add('done-step');
+  document.getElementById('manualPanel').classList.remove('show');
+  document.getElementById('noscanBox').classList.remove('show');
+  showOk(desc, price, 'Manual', 'MNL');
+  ['manDesc','manInit'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('manPrice').value = '';
+  document.getElementById('manPriceDisplay').textContent = '$\u2014';
+  setNarration(4);
+}
+
+function mgrResolve(action) {
+  if (action === 'void') { voidTxn(); return; }
+  document.getElementById('mgrPanel').classList.remove('show');
+  document.getElementById('noscanBox').classList.remove('show');
+  document.getElementById('ps5').classList.remove('active-step');
+  document.getElementById('ps5').classList.add('done-step');
+  const d = document.getElementById('scanDisplay');
+  d.className = 'scan-display ok';
+  d.innerHTML = `<div style="font-size:18px;color:var(--text-success);">&#10003;</div><div><div class="sd-name">Manager override approved</div><div class="sd-meta">Transaction may continue</div></div>`;
+  setNarration(4);
+}
+
+function addToCart(item) {
+  if (item.type === 'normal') {
+    const ex = cart.find(c => c.name === item.name && c.type === 'normal');
+    if (ex) { ex.qty = (ex.qty || 1) + 1; renderCart(); return; }
+  }
+  cart.push({ ...item, qty: 1 });
+  renderCart();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  renderCart();
+}
+
+function renderCart() {
+  const el = document.getElementById('rItems');
+  const tot = document.getElementById('totals');
+  const btn = document.getElementById('checkoutBtn');
+  if (!cart.length) {
+    el.innerHTML = '<div class="r-empty">No items yet</div>';
+    tot.style.display = 'none'; btn.disabled = true; return;
+  }
+  el.innerHTML = cart.map(item =>
+    `<div class="r-item">
+      <div class="ri-name">${item.name}${item.note ? `<span class="ri-note">${item.note}</span>` : ''}</div>
+      ${item.qty > 1 ? `<span style="font-size:11px;color:var(--text-secondary)">x${item.qty}</span>` : ''}
+      ${item.type !== 'normal' ? `<span class="ri-badge">${item.type === 'plu' ? 'PLU' : 'MNL'}</span>` : ''}
+      <span class="ri-price">$${(item.price * (item.qty || 1)).toFixed(2)}</span>
+      <span class="ri-del" onclick="removeFromCart(${item.id})">&#10005;</span>
+    </div>`
+  ).join('');
+  const sub = cart.reduce((s, c) => s + c.price * (c.qty || 1), 0);
+  const tax = sub * 0.07;
+  document.getElementById('tSub').textContent = `$${sub.toFixed(2)}`;
+  document.getElementById('tTax').textContent = `$${tax.toFixed(2)}`;
+  document.getElementById('tTotal').textContent = `$${(sub + tax).toFixed(2)}`;
+  tot.style.display = 'block'; btn.disabled = false;
+}
+
+function doCheckout() {
+  const sub = cart.reduce((s, c) => s + c.price * (c.qty || 1), 0);
+  const grand = sub * 1.07;
+  const manuals = cart.filter(c => c.type === 'manual').length;
+  const plus = cart.filter(c => c.type === 'plu').length;
+  let body = `Total: $${grand.toFixed(2)} across ${cart.length} item(s). `;
+  if (plus) body += `${plus} item(s) resolved via PLU price check — great work! `;
+  if (manuals) body += `${manuals} item(s) entered manually — flag these for inventory review. `;
+  if (!plus && !manuals) body += 'All items scanned successfully. ';
+  body += 'Transaction closed.';
+  document.getElementById('checkoutBody').textContent = body;
+  document.getElementById('checkoutModal').classList.add('open');
+  setNarration(7);
+}
+
+function closeCheckout() {
+  document.getElementById('checkoutModal').classList.remove('open');
+  newTransaction();
+}
+
+function voidTxn() {
+  cart = []; renderCart(); resetNoScan();
+  const d = document.getElementById('scanDisplay');
+  d.className = 'scan-display fail';
+  d.innerHTML = `<div style="font-size:18px;">&#9888;</div><div><div class="sd-name" style="color:var(--text-danger);">Transaction voided</div></div>`;
+  document.getElementById('voidBtn').style.display = 'none';
+}
+
+function newTransaction() {
+  cart = []; renderCart(); resetNoScan();
+  const d = document.getElementById('scanDisplay');
+  d.className = 'scan-display';
+  d.innerHTML = '<div class="sd-idle">Awaiting scan&hellip;</div>';
+  document.getElementById('voidBtn').style.display = 'none';
+  document.getElementById('scenSel').value = '';
+  setNarration(0);
+}
+
+function loadScenario() {
+  const s = document.getElementById('scenSel').value;
+  if (!s) return;
+  newTransaction();
+  setTimeout(() => {
+    if (s === 'noscan') {
+      fakeNoScan();
+    } else if (s === 'nobarcode') {
+      fakeNoScan();
+      document.getElementById('narPhase').textContent = 'No barcode on item';
+      document.getElementById('narMsg').innerHTML = 'The item has <strong>no barcode at all</strong> — it may have fallen off or was never labeled. Skip steps 1 and 2. Go directly to <strong>step 3</strong>: search the PLU lookup by item name or description to find the verified price.';
+    } else if (s === 'pricedisp') {
+      document.getElementById('codeInput').value = '20002'; doScan();
+      setTimeout(() => {
+        document.getElementById('noscanBox').classList.add('show');
+        document.getElementById('voidBtn').style.display = 'inline-flex';
+        document.getElementById('narPhase').textContent = 'Price dispute';
+        document.getElementById('narMsg').innerHTML = 'The dinosaur plush scanned at $24.99, but the guest says the shelf tag reads $19.99. Practice <strong>step 5</strong>: calmly call the manager using the scripted phrase. Do <strong>not</strong> change the price on your own.';
+      }, 400);
+    } else if (s === 'multiscan') {
+      document.getElementById('codeInput').value = '20001'; doScan();
+      setTimeout(() => {
+        document.getElementById('codeInput').value = '20004'; doScan();
+        setTimeout(() => { fakeNoScan(); }, 400);
+      }, 400);
+    }
+    document.getElementById('scenSel').value = '';
+  }, 200);
+}
+
+setNarration(0);
+renderStepTrack();
+</script>
+</body>
+</html>
